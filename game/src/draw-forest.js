@@ -8,16 +8,16 @@ import {
 export const FOREST_DIFFS = [
   { id: 'moon-star', x: 82, y: 68, r: 42, label: 'the bright star beside the moon vanished' },
   { id: 'owl-bow', x: 128, y: 146, r: 42, label: "the owl's bow changed colour" },
-  { id: 'kite', x: 438, y: 92, r: 48, label: 'the kite changed colour' },
+  { id: 'kite', x: 438, y: 92, r: 48, label: 'the kite gained white spots' },
   { id: 'tent-flag', x: 486, y: 238, r: 40, label: "the tent flag changed colour" },
-  { id: 'telescope', x: 362, y: 302, r: 46, label: 'the telescope changed colour' },
+  { id: 'telescope', x: 362, y: 302, r: 46, label: 'a moon decal appeared on the telescope' },
   { id: 'signpost', x: 540, y: 336, r: 40, label: 'the signpost symbol changed' },
-  { id: 'mushroom', x: 74, y: 388, r: 44, label: 'the big mushroom changed colour' },
-  { id: 'blanket', x: 224, y: 436, r: 42, label: 'the picnic blanket stripes changed' },
-  { id: 'teapot', x: 292, y: 392, r: 42, label: 'the teapot changed colour' },
+  { id: 'mushroom', x: 74, y: 388, r: 44, label: 'the big mushroom lost a spot' },
+  { id: 'blanket', x: 224, y: 436, r: 42, label: 'a book appeared on the blanket' },
+  { id: 'teapot', x: 292, y: 392, r: 42, label: "the teapot's star turned gold" },
   { id: 'backpack', x: 146, y: 428, r: 42, label: 'the backpack patch changed' },
-  { id: 'pip-hat', x: 388, y: 414, r: 46, label: "Pip's scarf changed colour" },
-  { id: 'flowers', x: 500, y: 424, r: 46, label: 'the flower patch changed colour' },
+  { id: 'pip-hat', x: 388, y: 410, r: 50, label: "Pip's scarf changed colour" },
+  { id: 'flowers', x: 500, y: 424, r: 46, label: 'one flower changed colour' },
 ];
 
 function duskSky(ctx, w, variant) {
@@ -136,9 +136,9 @@ function kite(ctx, variant) {
   ctx.strokeStyle = 'rgba(255,255,255,0.65)';
   ctx.lineWidth = 1.8;
   ctx.stroke();
-  // DIFF kite: coral-and-gold, then teal-and-violet.
-  const a = variant === 0 ? '#ff8a75' : '#2fb3a6';
-  const b = variant === 0 ? '#ffd166' : '#9b6dd6';
+  // Coral-and-gold kite in both pictures.
+  const a = '#ff8a75';
+  const b = '#ffd166';
   ctx.beginPath();
   ctx.moveTo(x, y - 40);
   ctx.lineTo(x + 32, y);
@@ -163,6 +163,12 @@ function kite(ctx, variant) {
   ctx.fill();
   line(ctx, x, y - 40, x, y + 44, 'rgba(90,50,40,0.5)', 2);
   line(ctx, x - 32, y, x + 32, y, 'rgba(90,50,40,0.5)', 2);
+  // DIFF kite: white spots appear on it on the right.
+  if (variant === 1) {
+    for (const [dx, dy, r] of [[-13, -16, 5], [14, -8, 4.2], [-8, 14, 4.6], [10, 22, 3.8], [0, -28, 3.6]]) {
+      circle(ctx, x + dx, y + dy, r, 'rgba(255,255,255,0.92)');
+    }
+  }
   // Tail bows
   const rand = seededRandom(3);
   for (let i = 0; i < 5; i++) {
@@ -237,16 +243,22 @@ function telescope(ctx, variant) {
   line(ctx, x, y + 18, x - 30, y + 66, '#5d4030', 6);
   line(ctx, x, y + 18, x + 30, y + 66, '#5d4030', 6);
   line(ctx, x, y + 18, x, y + 68, '#5d4030', 6);
-  // Tube angled at the sky. DIFF: brass, then violet.
+  // Brass tube angled at the sky, the same in both pictures.
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(-0.62);
   roundRect(ctx, -58, -15, 116, 30, 13);
-  ctx.fillStyle = variant === 0 ? '#c98f3d' : '#8b6dd6';
+  ctx.fillStyle = '#c98f3d';
   ctx.fill();
   roundRect(ctx, 34, -19, 30, 38, 9);
-  ctx.fillStyle = variant === 0 ? '#a8732c' : '#7355b8';
+  ctx.fillStyle = '#a8732c';
   ctx.fill();
+  // DIFF telescope: a crescent-moon decal appears on the tube.
+  if (variant === 1) {
+    circle(ctx, -14, 0, 10, '#fff3c9');
+    circle(ctx, -8, -4, 8.5, '#c98f3d');
+    sparkle(ctx, 2, -8, 4.5, '#fff3c9');
+  }
   ellipse(ctx, 64, 0, 7, 17, '#bfe6f2');
   roundRect(ctx, -74, -9, 18, 18, 6);
   ctx.fillStyle = '#33566b';
@@ -282,8 +294,8 @@ export function drawForest(ctx, w, h, variant) {
   tentAndSignpost(ctx, variant);
   telescope(ctx, variant);
 
-  // Picnic blanket. DIFF: red checks, then blue checks.
-  const checkA = variant === 0 ? '#e4574f' : '#3d7dc9';
+  // Red-check picnic blanket, the same in both pictures.
+  const checkA = '#e4574f';
   ctx.save();
   ctx.beginPath();
   ctx.moveTo(128, 402);
@@ -309,9 +321,27 @@ export function drawForest(ctx, w, h, variant) {
   ctx.strokeStyle = 'rgba(90,50,40,0.45)';
   ctx.lineWidth = 2.4;
   ctx.stroke();
+  // DIFF blanket: a little book appears on it on the right.
+  if (variant === 1) {
+    ctx.save();
+    ctx.translate(224, 438);
+    ctx.rotate(-0.18);
+    roundRect(ctx, -20, -13, 40, 26, 4);
+    ctx.fillStyle = '#2a6b8b';
+    ctx.fill();
+    roundRect(ctx, -16, -9, 32, 18, 3);
+    ctx.fillStyle = '#fff6e3';
+    ctx.fill();
+    line(ctx, 0, -9, 0, 9, '#d9c49a', 2.4);
+    star(ctx, -8, 0, 5, '#e8875a');
+    line(ctx, 4, -4, 13, -4, '#9fb2d8', 2.2);
+    line(ctx, 4, 1, 13, 1, '#9fb2d8', 2.2);
+    line(ctx, 4, 6, 11, 6, '#9fb2d8', 2.2);
+    ctx.restore();
+  }
 
-  // Teapot and cups. DIFF teapot: coral, then teal.
-  const pot = variant === 0 ? '#ff8a75' : '#2fb3a6';
+  // Coral teapot and cups in both pictures.
+  const pot = '#ff8a75';
   ellipse(ctx, 292, 398, 27, 21, pot);
   ellipse(ctx, 292, 380, 13, 7, pot);
   circle(ctx, 292, 373, 5, '#5d4030');
@@ -327,7 +357,8 @@ export function drawForest(ctx, w, h, variant) {
   ctx.strokeStyle = pot;
   ctx.lineWidth = 6;
   ctx.stroke();
-  star(ctx, 292, 398, 9, '#fff6e3');
+  // DIFF teapot: its star is cream on the left, gold on the right.
+  star(ctx, 292, 398, 9.5, variant === 0 ? '#fff6e3' : '#ffd166');
   for (const cx of [238, 262]) {
     roundRect(ctx, cx, 414, 20, 14, 4);
     ctx.fillStyle = '#fff6e3';
@@ -364,17 +395,19 @@ export function drawForest(ctx, w, h, variant) {
     ctx.fillStyle = '#f28bb4';
     ctx.fill();
   }
-  // Mushrooms. DIFF: the big cap is red, then violet.
-  const cap = variant === 0 ? '#e4574f' : '#9b6dd6';
+  // Mushrooms. DIFF: the big red cap loses its middle spot.
   roundRect(ctx, 62, 392, 24, 34, 9);
   ctx.fillStyle = '#f6ead2';
   ctx.fill();
   ctx.beginPath();
   ctx.arc(74, 396, 34, Math.PI, 0);
   ctx.closePath();
-  ctx.fillStyle = cap;
+  ctx.fillStyle = '#e4574f';
   ctx.fill();
-  for (const [dx, dy, r] of [[-16, -14, 6], [4, -24, 7], [18, -10, 5]]) {
+  const capSpots = variant === 0
+    ? [[-16, -14, 6], [4, -24, 7], [18, -10, 5]]
+    : [[-16, -14, 6], [18, -10, 5]];
+  for (const [dx, dy, r] of capSpots) {
     circle(ctx, 74 + dx, 396 + dy, r, '#fff6e3');
   }
   roundRect(ctx, 24, 424, 15, 22, 6);
@@ -388,19 +421,59 @@ export function drawForest(ctx, w, h, variant) {
   circle(ctx, 24, 416, 4, '#fff6e3');
   circle(ctx, 38, 420, 3.4, '#fff6e3');
 
-  // Flower patch. DIFF: pink blooms, then blue blooms.
-  const bloom = variant === 0 ? '#f28bb4' : '#6db3f2';
+  // Flower patch. DIFF: just the middle bloom turns blue.
   const spots = [[468, 438], [496, 424], [524, 440], [482, 452], [514, 456], [540, 428]];
-  for (const [fx, fy] of spots) {
+  spots.forEach(([fx, fy], i) => {
     line(ctx, fx, fy + 16, fx, fy + 4, '#2f6b4f', 3);
-    flower(ctx, fx, fy, 9, bloom);
-  }
+    flower(ctx, fx, fy, 9, variant === 1 && i === 1 ? '#6db3f2' : '#f28bb4');
+  });
   flower(ctx, 452, 456, 8, '#ffd166');
   flower(ctx, 556, 454, 8, '#ffd166');
 
+  // String lights from the owl tree toward the tent.
+  ctx.beginPath();
+  ctx.moveTo(150, 196);
+  ctx.quadraticCurveTo(300, 244, 442, 212);
+  ctx.strokeStyle = 'rgba(16,24,40,0.8)';
+  ctx.lineWidth = 2.2;
+  ctx.stroke();
+  const bulbCols = ['#ffd166', '#f28bb4', '#7fe0c3', '#ffb84e', '#b678d8'];
+  for (let i = 0; i < 9; i++) {
+    const t = (i + 0.5) / 9;
+    const bx = 150 + t * 292;
+    const by = 196 + Math.sin(t * Math.PI) * 30 + t * 16;
+    const glow = ctx.createRadialGradient(bx, by + 8, 1, bx, by + 8, 16);
+    glow.addColorStop(0, 'rgba(255,230,170,0.8)');
+    glow.addColorStop(1, 'rgba(255,230,170,0)');
+    circle(ctx, bx, by + 8, 16, glow);
+    circle(ctx, bx, by + 8, 4.6, bulbCols[i % bulbCols.length]);
+  }
+  // Cushions, ground lanterns and a jar of fireflies on the blanket.
+  roundRect(ctx, 168, 446, 44, 20, 9);
+  ctx.fillStyle = '#7a5aa8';
+  ctx.fill();
+  star(ctx, 190, 456, 6, '#ffd166');
+  roundRect(ctx, 300, 450, 40, 18, 9);
+  ctx.fillStyle = '#2a6b8b';
+  ctx.fill();
+  circle(ctx, 320, 459, 5, '#bfe6f2');
+  lantern(ctx, 96, 448, 12, '#ffd166');
+  lantern(ctx, 448, 452, 11, '#f28bb4');
+  roundRect(ctx, 252, 404, 20, 26, 6);
+  ctx.fillStyle = 'rgba(190,230,242,0.4)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(220,240,250,0.8)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  roundRect(ctx, 254, 400, 16, 7, 3);
+  ctx.fillStyle = '#8a6a4d';
+  ctx.fill();
+  circle(ctx, 259, 414, 2.6, '#fff3a0');
+  circle(ctx, 266, 421, 2.2, '#fff3a0');
+  circle(ctx, 261, 425, 1.9, '#fff3a0');
   // Pip and the cat at the picnic. DIFF: Pip's scarf, mint then coral.
-  hedgehog(ctx, 388, 402, 1.0, variant === 0 ? '#7fe0c3' : '#ff8a75');
-  cat(ctx, 336, 430, 0.78, '#e8e2d6', '#f2b04e');
+  hedgehog(ctx, 388, 398, 1.22, variant === 0 ? '#7fe0c3' : '#ff8a75');
+  cat(ctx, 336, 428, 0.9, '#e8e2d6', '#f2b04e');
   // Fireflies
   const flies = seededRandom(8);
   for (let i = 0; i < 22; i++) {

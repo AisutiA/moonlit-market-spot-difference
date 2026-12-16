@@ -12,7 +12,7 @@ const PRESETS = {
   },
   2: {
     scene: 1,
-    found: ['sun', 'lamp', 'sail', 'buoy', 'barrel'],
+    found: ['sun', 'lamp', 'portholes', 'buoy', 'barrel'],
     score: 650, combo: 2, timeLeft: 151, elapsed: 29,
     message: "Found: the barrel's lid changed colour! (+125)",
     cursor: { panel: 1, x: 336, y: 148 },
